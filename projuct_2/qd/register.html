@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户注册</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 400px;
+        }
+
+        .dahezi {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 300px;
+        }
+
+        h1 {
+            margin: 10px 0;
+            padding: 8px;
+            text-align: center;
+
+        }
+
+        input {
+            width: 100%;
+            margin: 10px 0;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            margin: 10px 0;
+            padding: 8px;
+            box-sizing: border-box;
+            background-color: #28cccf;
+            color: white;
+            cursor: pointer;
+        }
+
+        botton:hover {
+            background-color: #20b2b5;
+        }
+
+        .xiaohezi {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .xiaohezi a {
+            text-decoration: none;
+            color: #79e2e3;
+        }
+
+        .alart {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .alart.suss {
+            background-color: #d4edda;
+        }
+
+        .alart.cuss {
+            background-color: #f8d7da;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dahezi">
+        <h1>用户注册</h1>
+        <form id="load_from">
+            <input type="text" name="username" placeholder="用户名">
+            <input type="password" name="password" placeholder="密码">
+            <input type="password" name="confirm_password" placeholder="确认密码">
+            <button type="submit">注册</button>
+        </form>
+
+        <div class="alart suss" id="suss" display="none"></div>
+        <div class="alart cuss" id="cuss" display="none"></div>
+
+        <div class="xiaohezi">
+            已有账号？<a href="login.html">去登录</a>
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.6.2/axios.min.js"></script>
+    <script>
+        document.getElementById('load_from').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const from = e.target;
+            const username = from.username.value.trim();
+            const password = from.password.value.trim();
+            const confirm_password = from.confirm_password.value.trim();
+            const sussBox = document.getElementById('suss');
+            const cussBox = document.getElementById('cuss');
+            sussBox.style.display = 'none';
+            cussBox.style.display = 'none';
+            sussBox.textContent = '';
+            cussBox.textContent = '';
+            if (password !== confirm_password) {
+                cussBox.style.display = 'block';
+                cussBox.textContent = "两次输入的密码不一致";
+                return;
+            }
+            if (username.length < 6) {
+                cussBox.style.display = 'block';
+                cussBox.textContent = "用户名至少6位";
+                return;
+            }
+            if (password.length < 6) {
+                cussBox.style.display = 'block';
+                cussBox.textContent = "密码至少6位";
+                return;
+            }
+
+            axios({
+                url: 'http://127.0.0.1:8080/api/register',
+                method: 'post',
+                data: {
+                    username: username,
+                    password: password
+                }
+            }).then(response => {
+                if (response.data.code === 200) {
+                    sussBox.style.display = 'block';
+                    sussBox.textContent = response.data.message;
+                    setTimeout(() => {
+                        window.location.href = 'login.html'
+                    }, 1000)
+                }
+
+            })
+                .catch(error => {
+                    cussBox.style.display = 'block';
+                    cussBox.textContent = "注册失败";
+                })
+        })
+    </script>
+</body>
+
+</html>

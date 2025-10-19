@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首页</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 400px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        p {
+            text-align: center;
+            font-size: 20px;
+        }
+
+        .load_from {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+
+            box-sizing: border-box;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            margin: 10px 0;
+            padding: 8px;
+            border: 1px solid #ddd;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            margin: 10px 0;
+            padding: 8px;
+            box-sizing: border-box;
+            background-color: #28cccf;
+            color: white;
+            cursor: pointer;
+        }
+
+        .alart {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .alart.suss {
+            background-color: #d4edda;
+        }
+
+        .alart.cuss {
+            background-color: #f8d7da;
+        }
+    </style>
+</head>
+<h1>欢迎回来！</h1>
+<p>您已经成功登录。</p>
+<form class="load_from">
+    <h2>上传文件</h2>
+    <input type="file" name="file" id="fileInput" required />
+    <button type="submit">上传</button>
+</form>
+<div class="alart suss" id="suss" display="none"></div>
+<div class="alart cuss" id="cuss" display="none"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.6.2/axios.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        token = localStorage.getItem("access_token");
+        const cussBox = document.getElementById('cuss');
+        if (!token || token.trim() === "") {
+            cussBox.style.display = 'block';
+            cussBox.textContent = "未登录，正在跳转登录页面";
+            setTimeout(() => {
+                window.location.href = 'login.html'
+            }, 1500)
+        }
+    })
+    document.querySelector('.load_from').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const from = e.target;
+        const fileInput = document.getElementById('fileInput');
+        const file = fileInput.files[0];
+        const sussBox = document.getElementById('suss');
+        const cussBox = document.getElementById('cuss');
+        sussBox.style.display = 'none';
+        cussBox.style.display = 'none';
+        sussBox.textContent = '';
+        cussBox.textContent = '';
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        axios({
+            url: "http://127.0.0.1:8080/api/relevant",
+            method: 'post',
+            data: formData, // 请求体数据（文件表单数据）
+            headers: { // 请求头配置
+                'Content-Type': 'multipart/form-data',
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            }
+        }).then(response => {
+            if (response.data.code === 200) {
+                sussBox.style.display = 'block';
+                cussBox.textContent = response.data.message;
+                fileInput.value = '';
+            } else {
+                cussBox.style.display = 'block';
+                cussBox.textContent = response.data.message;
+            }
+        }).catch(error => {
+            cussBox.style.display = 'block';
+            cussBox.textContent = "上传失败：" + (error.response?.data?.message || error.message);
+        });
+    })
+</script>
+
+<body>
+
+</body>
+
+</html>
